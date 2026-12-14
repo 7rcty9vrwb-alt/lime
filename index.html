@@ -1,452 +1,524 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#10b981">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Lime Messenger</title>
-</head>
-<body>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script>
-(function(){
-  const css = `
-    :root{--p:#10b981;--d:#059669;--s:#ecfdf5;--bg:#f3f7f5;--t:#0f172a;--m:#64748b;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sp:cubic-bezier(.22,1,.36,1)}
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-    body{background:#0b1912;display:flex;justify-content:center;align-items:center;min-height:100dvh;overflow:hidden;color:var(--t)}
-    #app{width:100%;max-width:460px;height:100dvh;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,.45)}
-    .scr{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;transition:transform .4s var(--sp),opacity .3s;z-index:1}
-    .hr{transform:translateX(100%);pointer-events:none}
-    .hl{transform:translateX(-25%) scale(.96);opacity:.7;pointer-events:none}
-    .mh{transform:translateY(100%);pointer-events:none;z-index:30}
-    .mv{transform:translateY(0);z-index:30}
-    .hdr{padding:calc(14px + var(--st)) 18px 14px;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,0,0,.07);display:flex;align-items:center;justify-content:space-between;z-index:10}
-    .brd{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:#059669}
-    .bdg{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#84cc16);display:grid;place-items:center;font-size:18px;color:#fff}
-    .ib{width:38px;height:38px;border-radius:50%;border:none;background:var(--s);color:var(--d);font-size:18px;font-weight:700;display:grid;place-items:center;cursor:pointer}
-    .av{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#34d399,#84cc16);color:#fff;font-weight:700;font-size:19px;display:grid;place-items:center;position:relative;flex-shrink:0;overflow:hidden}
-    .av img,.ap img,.cav img{width:100%;height:100%;object-fit:cover}
-    .od{position:absolute;bottom:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
-    #auth{background:linear-gradient(160deg,#ecfdf5,#d1fae5,#f0fdf4);padding:24px;justify-content:center;z-index:50}
-    .card{background:rgba(255,255,255,.94);border-radius:28px;padding:26px 20px;box-shadow:0 20px 45px rgba(5,150,105,.12)}
-    .ap{width:88px;height:88px;border-radius:28px;margin:0 auto 16px;background:linear-gradient(135deg,#10b981,#84cc16);display:grid;place-items:center;color:#fff;font-size:34px;cursor:pointer;position:relative;overflow:hidden}
-    .ape{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);font-size:10px;padding:3px 0;text-align:center;font-weight:700}
-    .ig{margin-bottom:14px}
-    .ig label{display:block;font-size:11px;font-weight:700;color:var(--d);margin-bottom:5px;text-transform:uppercase}
-    .inp{width:100%;padding:13px 15px;border-radius:15px;border:1.5px solid #d1fae5;background:#f8fafc;font-size:15px;outline:none}
-    .btn{width:100%;padding:14px;border-radius:16px;border:none;background:linear-gradient(135deg,#10b981,#65a30d);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-    .sbx{padding:10px 16px 6px}
-    .sinp{width:100%;padding:10px 14px;border-radius:13px;border:none;background:rgba(15,23,42,.06);font-size:14px;outline:none}
-    .lst{flex:1;overflow-y:auto;padding:8px 12px calc(20px + var(--sb))}
-    .ci{display:flex;align-items:center;gap:12px;padding:11px;border-radius:20px;cursor:pointer;margin-bottom:4px}
-    .ci:active{background:rgba(16,185,129,.12)}
-    .cm{flex:1;min-width:0}
-    .ct{display:flex;justify-content:space-between;margin-bottom:3px}
-    .cn{font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px}
-    .aib{font-size:10px;font-weight:800;padding:2px 6px;border-radius:7px;background:#10b981;color:#fff}
-    .ctm{font-size:12px;color:var(--m)}
-    .cp{font-size:14px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .cbg{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#eef6f1}
-    .msg{max-width:80%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.4;word-wrap:break-word}
-    .out{align-self:flex-end;background:linear-gradient(135deg,#10b981,#16a34a);color:#fff;border-bottom-right-radius:5px}
-    .in{align-self:flex-start;background:#fff;color:var(--t);border-bottom-left-radius:5px}
-    .mtm{display:block;font-size:10px;margin-top:4px;opacity:.75;text-align:right}
-    .cmp{padding:10px 14px calc(12px + var(--sb));background:#fff;border-top:1px solid rgba(0,0,0,.07);display:flex;gap:10px}
-    .cmp input{flex:1;padding:11px 15px;border-radius:20px;border:1.5px solid #e2e8f0;font-size:15px;outline:none}
-    .snd{width:42px;height:42px;border-radius:50%;border:none;background:#10b981;color:#fff;font-size:18px;cursor:pointer}
-    #call{background:radial-gradient(circle at top,#065f46,#022c22 70%);color:#fff;justify-content:space-between;align-items:center;padding:calc(50px + var(--st)) 24px calc(45px + var(--sb));text-align:center}
-    .cav{width:110px;height:110px;border-radius:36px;background:linear-gradient(135deg,#10b981,#84cc16);display:grid;place-items:center;font-size:44px;overflow:hidden;margin:20px auto}
-    .cctl{display:flex;gap:22px;justify-content:center}
-    .ca{width:62px;height:62px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}
-    .end{background:#ef4444}.ans{background:#22c55e}
-    .tst{position:absolute;top:calc(16px + var(--st));left:50%;transform:translateX(-50%) translateY(-100px);background:#064e3b;color:#fff;padding:10px 18px;border-radius:14px;font-size:13px;font-weight:600;z-index:100;transition:transform .3s}
-    .tst.sh{transform:translateX(-50%) translateY(0)}
-  `;
-  const st = document.createElement('style');
-  st.textContent = css;
-  document.head.appendChild(st);
+const firebaseConfig = {
+  apiKey: "AIzaSyDswKPWXoXgVLM6-12VlVUF72HXMEqvh60",
+  authDomain: "lime-messenger-40265.firebaseapp.com",
+  databaseURL: "https://lime-messenger-40265-default-rtdb.firebaseio.com",
+  projectId: "lime-messenger-40265",
+  storageBucket: "lime-messenger-40265.firebasestorage.app",
+  messagingSenderId: "512321986393",
+  appId: "1:512321986393:web:d761605e0a3382965cb648"
+};
+📎
 
-  const root = document.createElement('div');
-  root.id = 'app';
-  document.body.appendChild(root);
+🎤
+⭕
+➤
 
-  const el = (tag, cls, html, attrs) => {
-    const d = document.createElement(tag);
-    if (cls) d.className = cls;
-    if (html !== undefined) d.innerHTML = html;
-    if (attrs) Object.entries(attrs).forEach(([k,v]) => d.setAttribute(k,v));
-    return d;
-  };
+←
+Настройки аккаунта
 
-  const toast = el('div', 'tst');
-  const raudio = el('audio', '', '', {id:'raudio', autoplay:'', playsinline:''});
-  root.append(toast, raudio);
 
-  // AUTH SCREEN
-  const auth = el('div', 'scr', '', {id:'auth'});
-  const card = el('div', 'card');
-  card.innerHTML = '<div style="text-align:center;margin-bottom:16px"><h1 style="font-size:24px;font-weight:800;color:#065f46">Lime Messenger</h1><p style="font-size:13px;color:#64748b;margin-top:4px">Облачные чаты, звонки и Lime AI</p></div>';
-  const ap = el('label', 'ap', '🍋<div class="ape">ФОТО</div>', {'for':'rav'});
-  const rav = el('input', '', '', {type:'file', id:'rav', accept:'image/*', style:'display:none'});
-  const g1 = el('div', 'ig', '<label>Ваше имя</label><input id="rname" class="inp" placeholder="Например, Максим">');
-  const g2 = el('div', 'ig', '<label>Никнейм для поиска</label><input id="ruser" class="inp" placeholder="@maxim">');
-  const rbtn = el('button', 'btn', 'Войти в облако Lime');
-  const cbdg = el('p', '', 'Проверка облака...', {id:'cbdg', style:'text-align:center;font-size:11px;color:#059669;margin-top:12px'});
-  card.append(ap, rav, g1, g2, rbtn, cbdg);
-  auth.appendChild(card);
 
-  // LIST SCREEN
-  const listScr = el('div', 'scr', '', {id:'list'});
-  const lhdr = el('div', 'hdr', '<div class="brd"><div class="bdg">🍋</div>Lime</div>');
-  const rbox = el('div', '', '', {style:'display:flex;gap:10px;align-items:center'});
-  const addBtn = el('button', 'ib', '＋');
-  const uav = el('div', 'av', '🌿', {style:'width:38px;height:38px;border-radius:14px;cursor:pointer;font-size:16px'});
-  rbox.append(addBtn, uav);
-  lhdr.appendChild(rbox);
-  const sbx = el('div', 'sbx');
-  const sinp = el('input', 'sinp', '', {placeholder:'Поиск чатов...'});
-  sbx.appendChild(sinp);
-  const clst = el('div', 'lst');
-  listScr.append(lhdr, sbx, clst);
 
-  // CHAT SCREEN
-  const chatScr = el('div', 'scr hr', '', {id:'chat'});
-  const chdr = el('div', 'hdr');
-  const cleft = el('div', '', '', {style:'display:flex;align-items:center;gap:10px'});
-  const backBtn = el('button', 'ib', '←');
-  const acav = el('div', 'av', '🍋', {style:'width:40px;height:40px;border-radius:14px;font-size:17px'});
-  const acinfo = el('div', '', '<div id="acname" style="font-weight:700;font-size:16px">Lime AI</div><div id="acstat" style="font-size:12px;color:#10b981;font-weight:600">в сети</div>');
-  cleft.append(backBtn, acav, acinfo);
-  const callBtn = el('button', 'ib', '📞');
-  chdr.append(cleft, callBtn);
-  const cbg = el('div', 'cbg');
-  const cmp = el('div', 'cmp');
-  const minp = el('input', '', '', {placeholder:'Сообщение...'});
-  const sndBtn = el('button', 'snd', '➤');
-  cmp.append(minp, sndBtn);
-  chatScr.append(chdr, cbg, cmp);
 
-  // SETTINGS SCREEN
-  const setScr = el('div', 'scr mh', '', {id:'set'});
-  const shdr = el('div', 'hdr', '<div style="font-weight:800;font-size:18px">Профиль и Lime AI</div>');
-  const sclose = el('button', 'ib', '✕');
-  shdr.appendChild(sclose);
-  const sbody = el('div', '', '', {style:'padding:20px;overflow-y:auto;flex:1'});
-  const eap = el('label', 'ap', '🌿<div class="ape">ИЗМЕНИТЬ</div>', {'for':'eav'});
 
-const eav = el('input', '', '', {type:'file', id:'eav', accept:'image/*', style:'display:none'});
-const eg1 = el('div', 'ig', 'Ваше имя');
-const eg2 = el('div', 'ig', 'Ваш никнейм');
-const eg3 = el('div', 'ig', 'API-ключ ИИ (опционально)');
-const ssave = el('button', 'btn', 'Сохранить изменения', {style:'margin-bottom:12px'});
-const sreset = el('button', 'btn', 'Выйти из аккаунта', {style:'background:#fee2e2;color:#dc2626'});
-sbody.append(eap, eav, eg1, eg2, eg3, ssave, sreset);
-setScr.append(shdr, sbody);
-// CALL SCREEN
-const callScr = el('div', 'scr mh', '', {id:'call'});
-const ctop = el('div', '', 'LIME ЗВОНОКСобеседникСоединение...');
-const cpav = el('div', 'cav', '🍋');
-const cact = el('div', 'cctl');
-const mbtn = el('button', 'ca', '🎤');
-const ebtn = el('button', 'ca end', '✕');
-cact.append(mbtn, ebtn);
-const cinc = el('div', 'cctl', '', {style:'display:none'});
-const abtn = el('button', 'ca ans', '📞');
-const dbtn = el('button', 'ca end', '✕');
-cinc.append(abtn, dbtn);
-callScr.append(ctop, cpav, cact, cinc);
-root.append(auth, listScr, chatScr, setScr, callScr);
-// FIREBASE INIT
+Изменить аватарку
+Имя (Ник)
+Юзернейм
+Описание аккаунта (О себе)
+Конфиденциальность: кто видит мой номер телефона
+Все пользователи
+Никто
+Конфиденциальность: статус «в сети»
+Показывать всем
+Скрыть (был(а) недавно)
+Сохранить изменения
+Выйти из аккаунта
+
+Новая группа
+Выберите участников:
+Создать
+Отмена
+
+Имя
+@username
+Закрыть
+
 const firebaseConfig = {
 apiKey: "AIzaSyDswKPWXoXgVLM6-12VlVUF72HXMEqvh60",
-authDomain: "firebaseapp.com",
-databaseURL: "firebaseio.com",
+authDomain: "lime-messenger-40265.firebaseapp.com",
+databaseURL: "https://lime-messenger-40265-default-rtdb.firebaseio.com",
 projectId: "lime-messenger-40265",
 storageBucket: "lime-messenger-40265.firebasestorage.app",
 messagingSenderId: "512321986393",
 appId: "1:512321986393:web:d761605e0a3382965cb648"
 };
-let db = null, cloud = false;
-try {
-if (window.firebase) {
 firebase.initializeApp(firebaseConfig);
-db = firebase.database();
-cloud = true;
-cbdg.textContent = '🟢 Облако Firebase подключено';
+const cloudDb = firebase.database();
+const DB_KEY = 'lime_messenger_cloud_cache_v2';
+const aiBotUser = {
+id: 'lime_ai',
+phone: '0000',
+pass: 'ai',
+name: 'Lime AI',
+username: '@lime_ai',
+bio: 'Официальный искусственный интеллект Lime Messenger. Задайте любой вопрос!',
+avatar: '',
+isAI: true,
+privacyPhone: 'nobody',
+privacyStatus: 'all'
+};
+let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
+users: [aiBotUser],
+groups: [],
+messages: {}
+};
+let currentUser = JSON.parse(localStorage.getItem('lime_current_user')) || null;
+let activeChat = null;
+let activeChatListener = null;
+function saveLocalCache() {
+try {
+localStorage.setItem(DB_KEY, JSON.stringify(db));
+} catch (e) {}
+}
+function initCloudListeners() {
+cloudDb.ref('users').on('value', snapshot => {
+const val = snapshot.val() || {};
+const cloudUsers = Object.values(val);
+db.users = [aiBotUser, ...cloudUsers];
+if (currentUser) {
+const updatedMe = cloudUsers.find(u => u.id === currentUser.id);
+if (updatedMe) {
+currentUser = updatedMe;
+localStorage.setItem('lime_current_user', JSON.stringify(currentUser));
+}
+}
+saveLocalCache();
+if (document.getElementById('screen-chats').classList.contains('active')) {
+renderChatList();
+}
+});
+cloudDb.ref('groups').on('value', snapshot => {
+const val = snapshot.val() || {};
+db.groups = Object.values(val);
+saveLocalCache();
+if (document.getElementById('screen-chats').classList.contains('active')) {
+renderChatList();
+}
+});
+}
+let tempPhone = '', tempPass = '';
+async function handleAuthStep1() {
+const phone = document.getElementById('reg-phone').value.trim();
+const pass = document.getElementById('reg-pass').value.trim();
+if (!phone || !pass) return alert('Введите номер телефона и пароль!');
+const btn = document.getElementById('btn-auth-1');
+btn.innerText = 'Проверка...';
+btn.disabled = true;
+try {
+const snap = await cloudDb.ref('users').once('value');
+const allUsers = Object.values(snap.val() || {});
+const existing = allUsers.find(u => u.phone === phone);
+btn.innerText = 'Продолжить';
+btn.disabled = false;
+if (existing) {
+if (existing.pass === pass) {
+loginUser(existing);
 } else {
-cbdg.textContent = '🟡 Офлайн-режим (нет доступа к Firebase)';
+alert('Неверный пароль для этого номера телефона!');
 }
-} catch(e) {
-cbdg.textContent = '🟡 Локальный режим';
+} else {
+tempPhone = phone;
+tempPass = pass;
+document.getElementById('auth-step-1').style.display = 'none';
+document.getElementById('auth-step-2').style.display = 'flex';
+document.getElementById('auth-subtitle').innerText = 'Шаг 2: Укажите ваше имя и юзернейм';
 }
-const getTime = () => {
+} catch (err) {
+btn.innerText = 'Продолжить';
+btn.disabled = false;
+alert('Ошибка доступа к базе Firebase. Проверьте, что в Realtime Database → Rules включены .read: true и .write: true.');
+}
+}
+function resetAuthStep() {
+document.getElementById('auth-step-1').style.display = 'flex';
+document.getElementById('auth-step-2').style.display = 'none';
+document.getElementById('auth-subtitle').innerText = 'Шаг 1: Введите номер телефона и пароль';
+}
+async function completeRegistration() {
+const name = document.getElementById('reg-name').value.trim();
+let username = document.getElementById('reg-username').value.trim();
+if (!name || !username) return alert('Заполните имя и юзернейм!');
+if (!username.startsWith('@')) username = '@' + username;
+const btn = document.getElementById('btn-auth-2');
+btn.innerText = 'Регистрация...';
+btn.disabled = true;
+try {
+const snap = await cloudDb.ref('users').once('value');
+const allUsers = Object.values(snap.val() || {});
+if (allUsers.some(u => u.username && u.username.toLowerCase() === username.toLowerCase())) {
+btn.innerText = 'Создать аккаунт';
+btn.disabled = false;
+return alert('Этот юзернейм уже занят!');
+}
+const newUser = {
+id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+phone: tempPhone,
+pass: tempPass,
+name: name,
+username: username,
+bio: 'Привет! Я использую Lime Messenger.',
+avatar: '',
+privacyPhone: 'all',
+privacyStatus: 'all'
+};
+await cloudDb.ref('users/' + newUser.id).set(newUser);
+btn.innerText = 'Создать аккаунт';
+btn.disabled = false;
+loginUser(newUser);
+} catch (err) {
+btn.innerText = 'Создать аккаунт';
+btn.disabled = false;
+alert('Ошибка при создании аккаунта в облаке: ' + err.message);
+}
+}
+function loginUser(user) {
+currentUser = user;
+localStorage.setItem('lime_current_user', JSON.stringify(user));
+showScreen('screen-chats');
+renderChatList();
+}
+function logout() {
+currentUser = null;
+localStorage.removeItem('lime_current_user');
+resetAuthStep();
+document.getElementById('reg-phone').value = '';
+document.getElementById('reg-pass').value = '';
+showScreen('screen-auth');
+}
+function showScreen(id) {
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function getChatKey(type, targetId) {
+if (type === 'group') return targetId;
+if (targetId === 'lime_ai') return 'ai_' + currentUser.id;
+return [currentUser.id, targetId].sort().join('_');
+}
+function renderAvatar(el, entity) {
+if (entity.avatar) {
+el.innerHTML = ;
+} else {
+el.innerHTML = entity.name ? entity.name[0].toUpperCase() : '👥';
+}
+}
+function renderChatList() {
+const list = document.getElementById('chat-list');
+const query = document.getElementById('search-input').value.toLowerCase();
+list.innerHTML = '';
+(db.groups || []).filter(g => g.members && g.members.includes(currentUser.id)).forEach(g => {
+if (query && !g.name.toLowerCase().includes(query)) return;
+const item = document.createElement('div');
+item.className = 'chat-item';
+item.innerHTML =  <div class="avatar" style="background:#228B22;">👥</div> <div class="chat-info"> <div class="chat-top"> <span class="chat-name">${escapeHtml(g.name)}</span> </div> <div class="chat-last">Групповой чат (${g.members.length} уч.)</div> </div>;
+item.onclick = () => openChat('group', g.id);
+list.appendChild(item);
+});
+(db.users || []).filter(u => u.id !== currentUser.id).forEach(u => {
+if (query && !u.name.toLowerCase().includes(query) && !(u.username || '').toLowerCase().includes(query)) return;
+const item = document.createElement('div');
+item.className = 'chat-item';
+const avaHtml = u.avatar ? <img src="${u.avatar}"> : (u.name ? u.name[0].toUpperCase() : '?');
+const badge = u.isAI ? <span class="badge-ai">AI</span> : '';
+item.innerHTML =  <div class="avatar">${avaHtml}</div> <div class="chat-info"> <div class="chat-top"> <span class="chat-name">${escapeHtml(u.name)}${badge}</span> </div> <div class="chat-last">${escapeHtml(u.username || '')} • ${escapeHtml(u.bio || '')}</div> </div>;
+item.onclick = () => openChat('private', u.id);
+list.appendChild(item);
+});
+}
+function openChat(type, id) {
+activeChat = { type, id };
+showScreen('screen-chat');
+const avaEl = document.getElementById('active-chat-avatar');
+const nameEl = document.getElementById('active-chat-name');
+const statusEl = document.getElementById('active-chat-status');
+if (type === 'group') {
+const g = db.groups.find(x => x.id === id);
+avaEl.innerHTML = '👥';
+nameEl.innerText = g ? g.name : 'Группа';
+statusEl.innerText = g ? ${g.members.length} участников : '';
+} else {
+const u = db.users.find(x => x.id === id);
+renderAvatar(avaEl, u);
+nameEl.innerText = u.name;
+statusEl.innerText = u.isAI ? 'нейросеть онлайн' : (u.privacyStatus === 'nobody' ? 'был(а) недавно' : 'в сети');
+}
+const key = getChatKey(type, id);
+if (id !== 'lime_ai') {
+if (activeChatListener) activeChatListener.off();
+activeChatListener = cloudDb.ref('chats/' + key);
+activeChatListener.on('value', snapshot => {
+const val = snapshot.val() || {};
+db.messages[key] = Object.values(val).sort((a, b) => a.id - b.id);
+renderMessages();
+});
+} else {
+if (!db.messages[key] || db.messages[key].length === 0) {
+db.messages[key] = [{ id: 1, senderId: 'lime_ai', type: 'text', content: 'Привет! Я Lime AI 🍋 Спрашивай о чём угодно!', time: getNowTime() }];
+saveLocalCache();
+}
+renderMessages();
+}
+}
+function closeActiveChat() {
+if (activeChatListener) {
+activeChatListener.off();
+activeChatListener = null;
+}
+showScreen('screen-chats');
+renderChatList();
+}
+function renderMessages() {
+const area = document.getElementById('messages-area');
+const key = getChatKey(activeChat.type, activeChat.id);
+const msgs = db.messages[key] || [];
+area.innerHTML = '';
+msgs.forEach(m => {
+const isOut = m.senderId === currentUser.id;
+const sender = db.users.find(u => u.id === m.senderId);
+const div = document.createElement('div');
+div.className = 'msg ' + (isOut ? 'out' : 'in');
+let bodyHtml = '';
+if (m.type === 'text') bodyHtml = <div>${escapeHtml(m.content)}</div>;
+if (m.type === 'image') bodyHtml = <img class="media-img" src="${m.content}">;
+if (m.type === 'video') bodyHtml = <video class="media-vid" src="${m.content}" controls></video>;
+if (m.type === 'circle') bodyHtml = <video class="video-circle" src="${m.content}" controls loop playsinline></video>;
+if (m.type === 'voice') bodyHtml = <audio src="${m.content}" controls></audio>;
+if (m.type === 'file') bodyHtml = <a class="file-box" href="${m.content}" download="${m.fileName}">📄 ${escapeHtml(m.fileName)}</a>;
+const senderLabel = (!isOut && activeChat.type === 'group') ? <div class="msg-sender">${sender ? escapeHtml(sender.name) : 'Участник'}</div> : '';
+div.innerHTML =  ${senderLabel} ${bodyHtml} <div class="msg-meta"> <span>${m.time}</span> <button class="del-btn" title="Удалить" onclick="deleteMessage(${m.id})">🗑</button> </div>;
+area.appendChild(div);
+});
+area.scrollTop = area.scrollHeight;
+}
+async function pushMessage(msgObj) {
+const key = getChatKey(activeChat.type, activeChat.id);
+if (activeChat.id !== 'lime_ai') {
+await cloudDb.ref('chats/' + key + '/' + msgObj.id).set(msgObj);
+} else {
+if (!db.messages[key]) db.messages[key] = [];
+db.messages[key].push(msgObj);
+saveLocalCache();
+renderMessages();
+}
+}
+async function deleteMessage(msgId) {
+const key = getChatKey(activeChat.type, activeChat.id);
+if (activeChat.id !== 'lime_ai') {
+await cloudDb.ref('chats/' + key + '/' + msgId).remove();
+} else {
+db.messages[key] = (db.messages[key] || []).filter(m => m.id !== msgId);
+saveLocalCache();
+renderMessages();
+}
+}
+async function sendTextMessage() {
+const input = document.getElementById('msg-input');
+const text = input.value.trim();
+if (!text) return;
+input.value = '';
+await pushMessage({
+id: Date.now(),
+senderId: currentUser.id,
+type: 'text',
+content: text,
+time: getNowTime()
+});
+if (activeChat.type === 'private' && activeChat.id === 'lime_ai') {
+document.getElementById('active-chat-status').innerText = 'печатает...';
+const reply = await askLimeAI(text);
+document.getElementById('active-chat-status').innerText = 'нейросеть онлайн';
+await pushMessage({
+id: Date.now() + 1,
+senderId: 'lime_ai',
+type: 'text',
+content: reply,
+time: getNowTime()
+});
+}
+}
+async function askLimeAI(prompt) {
+try {
+const res = await fetch('pollinations.ai' + encodeURIComponent('Ответь кратко на русском языке как дружелюбный помощник Lime AI: ' + prompt));
+if (res.ok) {
+const text = await res.text();
+if (text && text.length > 1) return text.trim();
+}
+} catch (e) {}
+return 'Я получил твоё сообщение: «' + prompt + '». Я всегда на связи в Lime Messenger! 🍋';
+}
+function handleFileUpload(e) {
+const file = e.target.files[0];
+if (!file) return;
+if (file.size > 2.5 * 1024 * 1024) {
+alert('Для быстрой передачи через облако выберите файл до 2.5 МБ.');
+return;
+}
+const reader = new FileReader();
+reader.onload = function(evt) {
+let type = 'file';
+if (file.type.startsWith('image/')) type = 'image';
+else if (file.type.startsWith('video/')) type = 'video';
+pushMessage({
+id: Date.now(),
+senderId: currentUser.id,
+type: type,
+content: evt.target.result,
+fileName: file.name,
+time: getNowTime()
+});
+};
+reader.readAsDataURL(file);
+e.target.value = '';
+}
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordingMode = null;
+async function toggleVoiceRecord() {
+if (recordingMode === 'voice') { mediaRecorder.stop(); return; }
+try {
+const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+startRecording(stream, 'voice', 'btn-voice');
+} catch (err) {
+alert('Не удалось получить доступ к микрофону.');
+}
+}
+async function toggleCircleRecord() {
+if (recordingMode === 'circle') { mediaRecorder.stop(); return; }
+try {
+const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 240, height: 240 }, audio: true });
+const preview = document.getElementById('circle-preview');
+preview.srcObject = stream;
+preview.style.display = 'block';
+startRecording(stream, 'circle', 'btn-circle');
+} catch (err) {
+alert('Не удалось получить доступ к камере и микрофону.');
+}
+}
+function startRecording(stream, mode, btnId) {
+recordingMode = mode;
+recordedChunks = [];
+document.getElementById(btnId).classList.add('recording');
+mediaRecorder = new MediaRecorder(stream);
+mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+mediaRecorder.onstop = () => {
+stream.getTracks().forEach(t => t.stop());
+document.getElementById(btnId).classList.remove('recording');
+document.getElementById('circle-preview').style.display = 'none';
+const blob = new Blob(recordedChunks, { type: mode === 'voice' ? 'audio/webm' : 'video/webm' });
+const reader = new FileReader();
+reader.onloadend = () => {
+pushMessage({
+id: Date.now(),
+senderId: currentUser.id,
+type: mode,
+content: reader.result,
+time: getNowTime()
+});
+};
+reader.readAsDataURL(blob);
+recordingMode = null;
+};
+mediaRecorder.start();
+}
+function openGroupModal() {
+const list = document.getElementById('group-members-list');
+list.innerHTML = '';
+db.users.filter(u => u.id !== currentUser.id && !u.isAI).forEach(u => {
+list.innerHTML += `
+`;
+});
+document.getElementById('modal-group').classList.add('active');
+}
+async function createGroup() {
+const name = document.getElementById('group-name-input').value.trim();
+if (!name) return alert('Введите название группы!');
+const checked = Array.from(document.querySelectorAll('#group-members-list input:checked')).map(i => i.value);
+if (checked.length === 0) return alert('Выберите хотя бы одного участника!');
+const newGroup = {
+id: 'group_' + Date.now(),
+name: name,
+members: [currentUser.id, ...checked]
+};
+await cloudDb.ref('groups/' + newGroup.id).set(newGroup);
+closeModals();
+renderChatList();
+openChat('group', newGroup.id);
+}
+function openSettings() {
+showScreen('screen-settings');
+renderAvatar(document.getElementById('settings-avatar-preview'), currentUser);
+document.getElementById('set-name').value = currentUser.name;
+document.getElementById('set-username').value = currentUser.username;
+document.getElementById('set-bio').value = currentUser.bio || '';
+document.getElementById('set-priv-phone').value = currentUser.privacyPhone || 'all';
+document.getElementById('set-priv-status').value = currentUser.privacyStatus || 'all';
+}
+function changeAvatar(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = evt => {
+const img = new Image();
+img.onload = () => {
+const canvas = document.createElement('canvas');
+canvas.width = 128; canvas.height = 128;
+canvas.getContext('2d').drawImage(img, 0, 0, 128, 128);
+currentUser.avatar = canvas.toDataURL('image/jpeg', 0.7);
+renderAvatar(document.getElementById('settings-avatar-preview'), currentUser);
+};
+img.src = evt.target.result;
+};
+reader.readAsDataURL(file);
+}
+async function saveSettings() {
+const name = document.getElementById('set-name').value.trim();
+let username = document.getElementById('set-username').value.trim();
+if (!name || !username) return alert('Имя и юзернейм не могут быть пустыми!');
+if (!username.startsWith('@')) username = '@' + username;
+currentUser.name = name;
+currentUser.username = username;
+currentUser.bio = document.getElementById('set-bio').value.trim();
+currentUser.privacyPhone = document.getElementById('set-priv-phone').value;
+currentUser.privacyStatus = document.getElementById('set-priv-status').value;
+await cloudDb.ref('users/' + currentUser.id).set(currentUser);
+localStorage.setItem('lime_current_user', JSON.stringify(currentUser));
+alert('Настройки сохранены!');
+}
+function viewChatProfile() {
+if (activeChat.type !== 'private') return;
+const u = db.users.find(x => x.id === activeChat.id);
+renderAvatar(document.getElementById('prof-avatar'), u);
+document.getElementById('prof-name').innerText = u.name;
+document.getElementById('prof-username').innerText = u.username;
+document.getElementById('prof-phone').innerText = u.privacyPhone === 'nobody' ? 'Номер телефона скрыт' : 'Телефон: ' + u.phone;
+document.getElementById('prof-bio').innerText = u.bio || 'Нет описания';
+document.getElementById('modal-profile').classList.add('active');
+}
+function closeModals() {
+document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+}
+function getNowTime() {
 const d = new Date();
-return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-};
-const showToast = (txt) => { toast.textContent = txt; toast.classList.add('sh'); setTimeout(()=>toast.classList.remove('sh'),2500); };
-const avHtml = (s) => (s && s.startsWith('data:image')) ? '' : ''+(s||'🌿')+'';
-let state = {
-user: null,
-apiKey: '',
-activeId: null,
-chats: [{
-id:'lime-ai', name:'Lime AI', isAI:true, avatar:'🍋', status:'нейросеть онлайн',
-messages:[{from:'in', text:'Привет! Я Lime AI 🍋 Нажми «＋» вверху, чтобы найти друга по нику, или напиши мне!', time:getTime()}]
-}]
-};
-let tempAv = '', roomRef = null, pc = null, stream = null, callId = null, tmr = null;
-const save = () => localStorage.setItem('lime_js_v1', JSON.stringify(state));
-const saved = localStorage.getItem('lime_js_v1');
-if (saved) {
-Object.assign(state, JSON.parse(saved));
-if (state.user) {
-auth.style.display = 'none';
-uav.innerHTML = avHtml(state.user.avatar);
-renderList();
-if (cloud) { syncUser(); listenChats(); listenCalls(); }
+return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
 }
+function escapeHtml(text) {
+if (!text) return '';
+return text.replace(/[&<>"']/g, m => ({ '&':'&', '<':'<', '>':'>', '"':'"', "'":''' }[m]));
 }
-function readImg(inp, cb) {
-const f = inp.files[0]; if (!f) return;
-const r = new FileReader();
-r.onload = e => {
-const im = new Image();
-im.onload = () => {
-const c = document.createElement('canvas'); c.width = c.height = 150;
-const m = Math.min(im.width, im.height);
-c.getContext('2d').drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, 150, 150);
-cb(c.toDataURL('image/jpeg', 0.75));
-};
-im.src = e.target.result;
-};
-r.readAsDataURL(f);
+initCloudListeners();
+if (currentUser) {
+showScreen('screen-chats');
+renderChatList();
 }
-rav.onchange = () => readImg(rav, u => { tempAv = u; ap.innerHTML = 'ФОТО'; });
-eav.onchange = () => readImg(eav, u => { state.user.avatar = u; eap.innerHTML = 'ИЗМЕНИТЬ'; });
-rbtn.onclick = async () => {
-const name = document.getElementById('rname').value.trim();
-let uid = document.getElementById('ruser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
-if (!name) return showToast('Введите имя');
-if (!uid) uid = 'user_' + Math.floor(1000+Math.random()*9000);
-state.user = { id:uid, name, username:'@'+uid, avatar: tempAv || name[0].toUpperCase() };
-save();
-if (cloud) { await syncUser(); listenChats(); listenCalls(); }
-auth.style.display = 'none';
-uav.innerHTML = avHtml(state.user.avatar);
-renderList();
-};
-async function syncUser() {
-if (cloud && state.user) await db.ref('users/'+state.user.id).set(state.user);
-}
-function renderList() {
-const q = sinp.value.toLowerCase();
-clst.innerHTML = '';
-state.chats.filter(c => c.name.toLowerCase().includes(q)).forEach(c => {
-const lm = c.messages[c.messages.length-1];
-const item = el('div', 'ci');
-item.innerHTML = ''+avHtml(c.avatar)+''+c.name+(c.isAI?' AI':'')+''+(lm?lm.time:'')+''+(lm?(lm.from==='out'?'Вы: ':'')+lm.text:'Нет сообщений')+'';
-item.onclick = () => openChat(c.id);
-clst.appendChild(item);
-});
-}
-sinp.oninput = renderList;
-addBtn.onclick = async () => {
-const v = prompt('Введите никнейм друга (например, @anna):');
-if (!v) return;
-const tid = v.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');
-if (!tid || tid === state.user.id) return showToast('Неверный ник');
-if (!cloud) return showToast('Нет подключения к облаку');
-const snap = await db.ref('users/'+tid).once('value');
-if (!snap.exists()) return showToast('Пользователь @'+tid+' не найден');
-const fr = snap.val();
-const rid = [state.user.id, fr.id].sort().join('__');
-if (!state.chats.find(c => c.id === rid)) {
-state.chats.unshift({ id:rid, partnerId:fr.id, name:fr.name, isAI:false, avatar:fr.avatar, status:'в сети', messages:[] });
-await db.ref('user_chats/'+fr.id+'/'+rid).set({ roomId:rid, partnerId:state.user.id, name:state.user.name, avatar:state.user.avatar });
-save();
-}
-renderList(); openChat(rid);
-};
-function listenChats() {
-db.ref('user_chats/'+state.user.id).on('child_added', s => {
-const d = s.val();
-if (d && !state.chats.find(c => c.id === d.roomId)) {
-state.chats.unshift({ id:d.roomId, partnerId:d.partnerId, name:d.name, isAI:false, avatar:d.avatar, status:'в сети', messages:[] });
-save(); renderList(); showToast('Новый чат: '+d.name);
-}
-});
-}
-function openChat(id) {
-state.activeId = id;
-const c = state.chats.find(x => x.id === id);
-document.getElementById('acname').textContent = c.name;
-document.getElementById('acstat').textContent = c.status;
-acav.innerHTML = avHtml(c.avatar);
-if (roomRef) { roomRef.off(); roomRef = null; }
-if (!c.isAI && cloud) {
-roomRef = db.ref('messages/'+c.id);
-roomRef.on('value', s => {
-const val = s.val();
-c.messages = val ? Object.values(val).map(m => ({from: m.senderId===state.user.id?'out':'in', text:m.text, time:m.time})) : [];
-save();
-if (state.activeId === c.id) renderMsgs();
-});
-} else renderMsgs();
-listScr.classList.add('hl');
-chatScr.classList.remove('hr');
-}
-backBtn.onclick = () => {
-if (roomRef) { roomRef.off(); roomRef = null; }
-state.activeId = null;
-listScr.classList.remove('hl');
-chatScr.classList.add('hr');
-renderList();
-};
-function renderMsgs() {
-cbg.innerHTML = '';
-const c = state.chats.find(x => x.id === state.activeId);
-if (!c) return;
-c.messages.forEach(m => {
-const d = el('div', 'msg '+m.from);
-d.textContent = m.text;
-const t = el('span', 'mtm', m.time);
-d.appendChild(t);
-cbg.appendChild(d);
-});
-cbg.scrollTop = cbg.scrollHeight;
-}
-async function send() {
-const txt = minp.value.trim();
-if (!txt || !state.activeId) return;
-const c = state.chats.find(x => x.id === state.activeId);
-const time = getTime();
-minp.value = '';
-if (c.isAI) {
-c.messages.push({from:'out', text:txt, time}); save(); renderMsgs();
-document.getElementById('acstat').textContent = 'печатает...';
-const rep = await askAI(txt, c.messages);
-document.getElementById('acstat').textContent = c.status;
-c.messages.push({from:'in', text:rep, time:getTime()}); save();
-if (state.activeId === c.id) renderMsgs();
-} else if (cloud) {
-await db.ref('messages/'+c.id).push({senderId:state.user.id, text:txt, time});
-} else {
-c.messages.push({from:'out', text:txt, time}); save(); renderMsgs();
-}
-}
-sndBtn.onclick = send;
-minp.onkeydown = e => { if (e.key === 'Enter') send(); };
-async function askAI(txt, hist) {
-if (state.apiKey && state.apiKey.startsWith('sk-')) {
-try {
-const isOR = state.apiKey.startsWith('sk-or-');
-const r = await fetch(isOR ? 'openrouter.ai' : 'openai.com', {
-method:'POST',
-headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.apiKey},
-body:JSON.stringify({
-model: isOR ? 'google/gemini-2.0-flash-001' : 'gpt-4o-mini',
-messages:[{role:'system',content:'Ты Lime AI в мессенджере Lime. Отвечай кратко и дружелюбно.'}, ...hist.slice(-6).map(m=>({role:m.from==='out'?'user':'assistant',content:m.text}))]
-})
-});
-const j = await r.json();
-if (j.choices && j.choices[0]) return j.choices[0].message.content.trim();
-} catch(e) { return 'Ошибка API-ключа'; }
-}
-await new Promise(r => setTimeout(r, 700));
-if (txt.toLowerCase().includes('привет')) return 'Привет, '+state.user.name+'! Чем помочь? 🍋';
-return 'Принято: «'+txt+'». Добавь API-ключ в профиле, чтобы подключить полную нейросеть! 🌿';
-}
-// CALLS
-const rtc = { iceServers:[{urls:'stun:google.com'}] };
-callBtn.onclick = async () => {
-const c = state.chats.find(x => x.id === state.activeId);
-if (!c) return;
-openCall(c.name, c.avatar, 'Вызов...', false);
-if (c.isAI || !cloud) { setTimeout(startTmr, 1500); return; }
-try {
-stream = await navigator.mediaDevices.getUserMedia({audio:true});
-pc = new RTCPeerConnection(rtc);
-stream.getTracks().forEach(t => pc.addTrack(t, stream));
-pc.ontrack = e => { raudio.srcObject = e.streams[0]; };
-const cref = db.ref('calls/'+c.partnerId).push();
-callId = cref.key;
-pc.onicecandidate = e => { if (e.candidate) db.ref('cand/'+callId+'/c').push(e.candidate.toJSON()); };
-const off = await pc.createOffer();
-await pc.setLocalDescription(off);
-await cref.set({callerName:state.user.name, callerAvatar:state.user.avatar, offer:{type:off.type,sdp:off.sdp}, status:'ringing'});
-db.ref('calls/'+c.partnerId+'/'+callId+'/answer').on('value', async s => {
-if (s.val() && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(s.val())); startTmr(); }
-});
-db.ref('cand/'+callId+'/a').on('child_added', s => { if (s.val()) pc.addIceCandidate(new RTCIceCandidate(s.val())); });
-} catch(e) { showToast('Нет доступа к микрофону'); endCall(); }
-};
-function listenCalls() {
-db.ref('calls/'+state.user.id).on('child_added', s => {
-const d = s.val();
-if (d && d.status === 'ringing') {
-window._inc = {id:s.key, d};
-openCall(d.callerName, d.callerAvatar, 'Входящий звонок...', true);
-}
-});
-}
-abtn.onclick = async () => {
-const inc = window._inc; if (!inc) return;
-cinc.style.display = 'none'; cact.style.display = 'flex'; callId = inc.id;
-try {
-stream = await navigator.mediaDevices.getUserMedia({audio:true});
-pc = new RTCPeerConnection(rtc);
-stream.getTracks().forEach(t => pc.addTrack(t, stream));
-pc.ontrack = e => { raudio.srcObject = e.streams[0]; };
-pc.onicecandidate = e => { if (e.candidate) db.ref('cand/'+callId+'/a').push(e.candidate.toJSON()); };
-await pc.setRemoteDescription(new RTCSessionDescription(inc.d.offer));
-const ans = await pc.createAnswer();
-await pc.setLocalDescription(ans);
-await db.ref('calls/'+state.user.id+'/'+callId).update({status:'ok', answer:{type:ans.type,sdp:ans.sdp}});
-db.ref('cand/'+callId+'/c').on('child_added', s => { if (s.val()) pc.addIceCandidate(new RTCIceCandidate(s.val())); });
-startTmr();
-} catch(e) { endCall(); }
-};
-function openCall(n, a, st, inc) {
-document.getElementById('cpname').textContent = n;
-cpav.innerHTML = avHtml(a);
-document.getElementById('ctimer').textContent = st;
-cinc.style.display = inc ? 'flex' : 'none';
-cact.style.display = inc ? 'none' : 'flex';
-callScr.classList.remove('mh'); callScr.classList.add('mv');
-}
-function startTmr() {
-let s = 0; document.getElementById('ctimer').textContent = '00:00'; clearInterval(tmr);
-tmr = setInterval(()=>{ s++; document.getElementById('ctimer').textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },1000);
-}
-function endCall() {
-clearInterval(tmr);
-if (pc) { pc.close(); pc = null; }
-if (stream) { stream.getTracks().forEach(t=>t.stop()); stream = null; }
-if (cloud && state.user) db.ref('calls/'+state.user.id).remove();
-callScr.classList.remove('mv'); callScr.classList.add('mh');
-}
-ebtn.onclick = dbtn.onclick = endCall;
-mbtn.onclick = () => { if (stream) stream.getAudioTracks().forEach(t => t.enabled = !t.enabled); };
-// SETTINGS
-uav.onclick = () => {
-document.getElementById('ename').value = state.user.name;
-document.getElementById('euser').value = state.user.username;
-document.getElementById('ekey').value = state.apiKey || '';
-eap.innerHTML = avHtml(state.user.avatar)+'ИЗМЕНИТЬ';
-setScr.classList.remove('mh'); setScr.classList.add('mv');
-};
-sclose.onclick = () => { setScr.classList.remove('mv'); setScr.classList.add('mh'); };
-ssave.onclick = async () => {
-const n = document.getElementById('ename').value.trim();
-if (n) state.user.name = n;
-state.apiKey = document.getElementById('ekey').value.trim();
-save(); await syncUser(); uav.innerHTML = avHtml(state.user.avatar);
-sclose.onclick(); showToast('Сохранено');
-};
-sreset.onclick = () => { localStorage.removeItem('lime_js_v1'); location.reload(); };
-})();
 </script>
 </body>
 </html>
